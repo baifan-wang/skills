@@ -1,0 +1,5 @@
+interface:
+  display_name: "会话交接 (Handoff)"
+  short_description: "将当前会话压缩为下一任 Agent 可直接接手的交接文档"
+policy:
+  allow_implicit_invocation: false

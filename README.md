@@ -14,6 +14,8 @@
 | `storm-research/` | STORM 多视角研究综述技能 |
 | `agent-deliberation/` | 独立分析与交叉检查推理技能 |
 | `hanzi-pictogram-cards/` | 幼儿汉字字画联想识字卡生成技能 |
+| `project-bootstrap/` | 新项目多 Agent 治理骨架初始化技能 |
+| `handoff/` | 会话压缩与跨会话交接文档生成技能 |
 
 ## 技能列表
 
@@ -101,6 +103,30 @@ Amber 分子动力学模拟全流程助手。Agent 直接执行体系构建和�
 
 **触发关键词：** 汉字识字卡、儿童字卡、象形识字、字画联想、拼音卡片、宝宝识字
 
+### 7. project-bootstrap — 新项目治理骨架初始化
+
+初始化新项目的标准多 Agent 治理骨架，统一项目规范真源、阶段审计日志与跨会话交接入口。
+
+**核心功能：**
+- 安全检查：先检查工作区根目录，绝不移动、覆写或删除既有历史文件
+- 快速对齐 3 项核心信息：项目核心目标与边界、只读原始数据路径、领域专属红线
+- 生成 5 个标准治理文件：`AGENTS.md`（≤8 KB 规范真源）、`CLAUDE.md`（`@AGENTS.md` 桥接）、`progress.md`（追加式阶段审计日志，含 Phase 0）、`handoff.md`（单步交接状态）与 `.gitignore`（默认屏蔽 `scratch/`、大体积数据/模型权重及缓存）
+- 按需建目录：仅在当前阶段需要时创建目录，避免预铺大量空目录
+
+**触发关键词：** 初始化项目规范、project-bootstrap、项目骨架、AGENTS.md、progress.md、handoff.md、多 Agent 治理
+
+### 8. handoff — 会话压缩与交接
+
+将当前会话状态压缩并落盘为下一任 Agent 可直接接手的交接文档。该技能配置为**仅显式触发**（`disable-model-invocation: true` / `allow_implicit_invocation: false`），避免普通对话中途误覆写交接文件。
+
+**核心功能：**
+- 显式调用与焦点裁剪：支持传入下一轮聚焦目标，据此裁剪和排序交接内容
+- 双模式写入路由：存在 `AGENTS.md` 或 `handoff.md` 的项目覆盖刷新根目录 `handoff.md`（≤120 行），切阶段时追加 `progress.md`；无骨架会话则写入系统临时目录（`%TEMP%` / `$TMPDIR` / `/tmp`）的 `handoff-YYYYMMDD-HHMM.md`
+- 标准化交接结构：涵盖阶段与状态、已完成动作与产物路径、已验证事实、阻断点、下一步精确行动入口及建议加载的 Skills
+- 严格安全与真实性护栏：只引用路径/编号而不复制长 diff 或日志、写入前剔除密钥与 PII 敏感信息、不编造未验证事实，并附带可直接粘贴给新会话的接手提示
+
+**调用方式：** 显式调用（`/handoff`、`$handoff`）或明确要求“做交接 / 切阶段 / 总结当前进度供新会话接手”
+
 ## 安装与配置
 
 ```powershell
@@ -154,6 +180,8 @@ Get-ChildItem -Directory | Where-Object { $_.Name -notin @('.git', 'claude-scien
 | storm-research | 无 | Python 3.10+（用于引用验证脚本） |
 | agent-deliberation | 无 | 无 |
 | hanzi-pictogram-cards | 无 | Pillow |
+| project-bootstrap | 无 | 无 |
+| handoff | 无 | 无 |
 
 ## 许可证
 
